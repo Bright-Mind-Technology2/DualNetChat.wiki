@@ -1,32 +1,29 @@
-# DualNet Chat — Offline Messaging Sequence Diagram
-
-## Local Wi-Fi Messaging (Without Internet)
+# DualNet Chat — Offline Messaging Sequence
 
 ```mermaid
 sequenceDiagram
     autonumber
+    actor Alice as Alice Phone
+    participant Server as Local Chat Server
+    actor Bob as Bob Laptop
 
-    actor Alice as Alice (Phone Browser)
-    participant LServer as Local Server (192.168.1.50)
-    actor Bob as Bob (Laptop Browser)
+    Note over Alice,Bob: Both devices use the same Wi-Fi without Internet
 
-    Note over Alice,Bob: ឧបករណ៍ទាំងពីរភ្ជាប់ Wi-Fi តែមួយ (គ្មាន Internet)
+    Alice->>Server: Open Web App
+    Server-->>Alice: Return HTML CSS and JS
 
-    Alice->>LServer: បើក Web App (GET http://192.168.1.50:3000)
-    LServer-->>Alice: បញ្ជូន HTML/JS/CSS (PWA Assets)
+    Alice->>Server: Connect to Socket.IO
+    Bob->>Server: Connect to Socket.IO
 
-    Alice->>LServer: Socket.IO Connection (http://192.168.1.50:4000)
-    Bob->>LServer: Socket.IO Connection (http://192.168.1.50:4000)
+    Server-->>Alice: LOCAL_CONNECTED
+    Server-->>Bob: LOCAL_CONNECTED
 
-    LServer-->>Alice: Connection Established (LOCAL_CONNECTED)
-    LServer-->>Bob: Connection Established (LOCAL_CONNECTED)
+    Alice->>Server: send_message
+    Server->>Server: Save message to SQLite
 
-    Alice->>LServer: ផ្ញើសារ "សួស្តី Bob" (send_message)
-    LServer->>LServer: រក្សាទុកសារក្នុង SQLite (status: SENT)
+    Server-->>Alice: Message acknowledgment
+    Server->>Bob: new_message
 
-    LServer-->>Alice: Ack ជោគជ័យ (clientMsgId, serverMsgId, timestamp)
-    LServer->>Bob: បញ្ជូនសារថ្មី (new_message)
-
-    Bob-->>LServer: បញ្ជាក់ការទទួលសារ (msg_delivered)
-    LServer->>Alice: Update Message Status (DELIVERED)
+    Bob-->>Server: msg_delivered
+    Server-->>Alice: Update status to DELIVERED
 ```
