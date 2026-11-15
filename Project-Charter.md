@@ -9,93 +9,121 @@
 * **Start Date:** October 4, 2026
 * **Version:** 1.0
 
-### 1.1 Background & Problem Statement
-Standard real-time messaging applications (such as Telegram and Facebook Messenger) rely exclusively on continuous internet connectivity to cloud servers. When internet access is interrupted—due to ISP outages, rural or remote field locations, disaster scenarios, or isolated campus labs—communication stops completely, even when users are physically in the same building and connected to the same Wi-Fi router.
+## 1. Project purpose
 
-### 1.2 Project Purpose
-**DualNet Chat** solves this limitation by providing a responsive, Progressive Web App (PWA) messaging platform capable of operating in two distinct modes:
-1. **Online Mode:** Standard real-time messaging and file sharing over the internet via a cloud server.
-2. **Local Wi-Fi Mode:** Full real-time multi-device messaging and file sharing over a local Wi-Fi/LAN network via a lightweight local server—requiring **zero internet connectivity**.
+Bright Mind provides real-time messaging and collaboration for people using the same local network. Its purpose is to let users communicate and share content over Wi-Fi without relying on an internet connection or a third-party chat service for core LAN chat functionality.
 
----
+## 2. Problem and opportunity
 
-## 2. Project Objectives & Success Criteria
+Internet-dependent messaging may be unavailable, undesirable, or impractical in local settings. Bright Mind offers a self-hosted alternative that can serve nearby users from one Node.js server and can be accessed by devices on the host's LAN.
 
-| Objective ID | Objective Description | Measurable Success Criteria (KPIs) |
-| :--- | :--- | :--- |
-| **OBJ-01** | **Zero-Internet Local Messaging** | Two or more devices connected to the same Wi-Fi router/hotspot (with WAN/internet disconnected) exchange messages in `<100ms` via the local Node.js server. |
-| **OBJ-02** | **Seamless Mode Switching** | Users can view live connection states (`ONLINE_CONNECTED`, `LOCAL_CONNECTED`, `DISCONNECTED`) and switch servers via URL or QR code scan. |
-| **OBJ-03** | **Zero Message Loss (Outbox)** | 100% of messages composed while disconnected are queued in `IndexedDB` and delivered automatically upon reconnection with zero duplicates. |
-| **OBJ-04** | **Secure File & Media Sharing** | Users can upload and download images, PDFs, and documents up to `15 MB` with MIME validation and conversation-level access authorization. |
-| **OBJ-05** | **Cross-Platform Responsiveness** | The web interface runs smoothly on Windows desktop browsers and Android/iOS mobile browsers in both Light and Dark themes. |
+## 3. Objectives
 
----
+- Allow users to register, sign in, and communicate with accounts on the same Bright Mind server.
+- Support friend discovery, direct messages, and private channels with invited members.
+- Support sharing supported message content and uploaded files on the LAN.
+- Provide real-time presence and collaboration features, including a shared whiteboard and peer-to-peer video calls where browser and HTTPS requirements are met.
+- Persist application data when the host is configured with durable storage.
+- Provide a usable interface in Khmer and English.
 
-## 3. Project Scope
+## 4. Scope
 
-### 3.1 In-Scope (Deliverables)
-* **Frontend PWA (`apps/web`):** React, TypeScript, Vite, Tailwind CSS, Zustand state management, IndexedDB offline caching/outbox, and Service Worker.
-* **Backend Server (`apps/server`):** Node.js, Express, TypeScript, Socket.IO real-time engine, JWT authentication, and disk-streamed file storage.
-* **Dual Database Support:** Embedded SQLite (WAL mode) for Local Wi-Fi Mode and PostgreSQL for Online Mode.
-* **Core Features:** User registration/login, 1-to-1 direct chats, group chats with admin controls, delivery receipts (`Pending`, `Sent`, `Delivered`), file sharing, and optional local-to-online batch synchronization.
-* **Documentation & QA:** System architecture diagrams, Windows LAN/Firewall setup guide, automated unit/API tests, and multi-device QA test report.
+### In scope
 
-### 3.2 Out-of-Scope (Exclusions for v1.0)
-* Server-less peer-to-peer mesh networking without a reachable LAN host or router path.
-* End-to-End Encryption (E2EE) using Signal/Double Ratchet protocols (transport encryption via TLS/HTTPS is used instead).
-* Real-time WebRTC audio/video calling.
-* Native iOS/Android App Store binaries (delivered as a cross-platform PWA).
+- A browser-based application served by a Node.js/Express server.
+- Real-time communication using Socket.IO.
+- Account registration and login, friend management, direct messages, and private channels.
+- Text, file, audio, and sketch-related chat content supported by the application.
+- LAN connection information and device access over the host's network.
+- Video calls between online friends on the LAN, subject to browser permissions and secure-context requirements.
+- Local data storage, with persistent-volume configuration for hosted deployments.
+- Khmer and English user-interface translations.
 
----
+### Out of scope for this charter
 
-## 4. Team Organization & Roles
+- Public internet messaging, federation, or operation as a multi-server service.
+- A guarantee of uninterrupted service, a defined maximum user count, or a formal service-level agreement.
+- Managed cloud hosting, backups, or account recovery unless separately planned.
+- Production security certification or regulatory compliance; these require separate requirements and review.
+- Gemini/AI functionality as a release commitment. It is not included in the baseline until its implementation, data handling, and operating requirements are confirmed.
 
-| Team Member | Assigned Role | Key Responsibilities |
-| :--- | :--- | :--- |
-| **Ham Pitou** | Project Manager | Overall project planning, Kanban board management, sprint tracking, SRS/Charter documentation, and final defense coordination. |
-| **Hoeung Chongyean** | Backend & AI Engineer | Express core architecture, user authentication (Argon2/JWT), SQLite database schema/migrations, LAN network binding, and future AI modules. |
-| **Leng Sovathanak** | Backend & AI Engineer | Socket.IO real-time messaging engine, UUID idempotency/deduplication, secure file upload/download streaming, and cross-server sync service. |
-| **Chan Niteh** | Frontend Developer | React + Tailwind responsive UI/UX (desktop & mobile), Zustand stores, IndexedDB outbox queue, QR scanner/config UI, and PWA setup. |
-| **Lork Chhanon** | QA & DevOps Specialist | Monorepo setup (`npm workspaces`), Windows Firewall & LAN troubleshooting, automated test suites (Vitest/Supertest), and CI/CD pipelines. |
+## 5. Key deliverables
 
----
+1. A runnable Bright Mind web application and LAN server.
+2. User authentication, friend management, direct messaging, and private channels.
+3. Supported file-sharing and collaboration features.
+4. Khmer and English user-interface text.
+5. Setup and deployment guidance covering LAN access, HTTPS for LAN video calls, and persistent storage.
+6. Verification of the agreed acceptance criteria before release.
 
-## 5. High-Level Project Milestones
+## 6. Stakeholders and roles
 
-| Phase | Milestone Name | Target Deliverable |
-| :--- | :--- | :--- |
-| **Phase 1–2** | Inception & Monorepo Setup | Project Charter, Architecture Diagrams, GitHub repo, and working `npm workspaces` skeleton with `/api/v1/health`. |
-| **Phase 3–4** | Local Server & Authentication | SQLite initialization, Windows LAN/Firewall access, user registration, login, and JWT protection. |
-| **Phase 5–6** | Core Real-Time Messaging | 1-to-1 direct messaging, group conversations, Socket.IO events, and delivery status receipts. |
-| **Phase 7–8** | File Sharing & Offline PWA | Secure file upload/download streaming, Service Worker caching, and IndexedDB pending message outbox. |
-| **Phase 9–10** | Online Deployment & Sync | PostgreSQL cloud server deployment and optional background sync worker between Local and Online servers. |
-| **Phase 11** | Final QA & Project Defense | Execution of all 13 test scenarios (A–M), final user manual, and live multi-device demonstration. |
+| Role | Responsibility |
+|---|---|
+| Project sponsor / product owner | Confirm goals, priorities, scope, and release approval. **To be assigned.** |
+| Project lead | Coordinate delivery, risks, decisions, and stakeholder communication. **To be assigned.** |
+| Engineering | Implement, test, document, and maintain the application. |
+| Host administrator | Configure the server, network access, HTTPS, and persistent storage. |
+| End users | Validate usability and expected behavior on supported devices and browsers. |
 
----
+## 7. Assumptions and constraints
 
-## 6. Key Risks & Mitigation Strategies
+- Users can reach the host over a shared LAN; the host firewall and router permit the configured port.
+- A single server instance is used. Connected-user and Socket.IO session state is held in memory and is not shared across instances.
+- Core LAN chat does not require internet access, but installation, external hosting, and any separately enabled external integrations may require it.
+- Camera and microphone access on LAN devices requires HTTPS and a certificate trusted by those devices. `localhost` has different browser secure-context handling.
+- LAN IP addresses may change when the network assigns a new address. A router DHCP reservation can provide a stable address.
+- Data durability depends on the host's storage configuration; deployments using temporary storage may lose data on restart or redeployment.
+- Supported browser versions, device requirements, deployment environment, capacity targets, and recovery objectives remain to be confirmed.
 
-| Risk Description | Severity | Mitigation Strategy |
-| :--- | :--- | :--- |
-| **Windows Defender Firewall blocks inbound LAN requests** | High | Document and script explicit PowerShell inbound firewall rules for ports `3000` and `4000` on Private networks. |
-| **Wi-Fi Router AP/Client Isolation blocks device-to-device traffic** | High | Provide setup instructions to disable AP Isolation on routers or host a dedicated Windows Mobile Hotspot on the server laptop. |
-| **Browser security restricts Service Workers over plain HTTP LAN IPs** | Medium | Use `mkcert` to generate trusted local SSL certificates for HTTPS testing on mobile devices. |
-| **Network drops mid-message causing lost or duplicate messages** | High | Implement client-generated `UUID v4` idempotency keys paired with an `IndexedDB` outbox and automatic retry logic. |
+## 8. Risks and responses
 
----
+| Risk | Response |
+|---|---|
+| Host LAN IP changes or clients cannot reach the server | Document network prerequisites and recommend DHCP reservation; provide a clear connection workflow. |
+| Browser blocks camera/microphone on an insecure LAN origin | Document HTTPS setup and certificate trust requirements; test on representative client devices. |
+| Data is lost after a restart or redeployment | Require durable storage for deployments where persistence is expected; document backup ownership. |
+| A single host or server failure interrupts service | Make the single-instance limitation explicit and define an operational recovery approach before production use. |
+| Scope or capacity expectations are unclear | Confirm user count, supported devices, performance, security, and availability targets with the sponsor before release commitments. |
 
-## 7. Constraints & Assumptions
-* **Hardware Constraint:** Local Wi-Fi Mode requires at least one host machine (Windows laptop/PC) running the Node.js server and a shared Wi-Fi router or mobile hotspot connecting all participating devices.
-* **Network Assumption:** Devices in Local Wi-Fi Mode must reside on the same reachable subnet (`192.168.x.x`) and connect via the host's LAN IP address rather than `localhost`.
+## 9. Milestones
 
----
+The dates below are not set. Sequence and estimates should be agreed after a project owner confirms priorities and release criteria.
 
-## 8. Approval & Sign-Off
+1. **Charter approval:** Confirm sponsor, users, scope, risks, and acceptance criteria.
+2. **Requirements and deployment decisions:** Agree supported environments, capacity, security expectations, persistence, and backup needs.
+3. **Implementation and stabilization:** Complete prioritized features and resolve release-blocking defects.
+4. **Pilot validation:** Test LAN access, account flows, messaging, file sharing, persistence, and HTTPS video calling on agreed devices.
+5. **Release and handover:** Publish setup guidance, operational ownership, and support process.
 
-| Role | Name | Signature / Status | Date |
-| :--- | :--- | :--- | :--- |
-| **Project Manager** | Ham Pitou | Approved | 2026-10-04 |
-| **Backend & AI Lead** | Hoeung Chongyean | Approved | 22026-10-04 |
-| **Backend & AI Lead** | Leng Sovathanak | Approved | 2026-10-04 |
-| **Frontend Lead** | Chan Niteh | Approved | 2026-10-04 |
-| **QA & DevOps Lead** | Lork Chhanon | Approved | 2026-10-04 |
+## 10. Acceptance criteria
+
+The project is ready for an initial release when stakeholders confirm that:
+
+- The application starts using the documented setup and can be opened by a client on the same LAN.
+- Users can register or sign in and communicate through direct messages and invited private channels.
+- Supported files and messages can be sent and received between authorized clients.
+- Expected data remains available after a server restart when durable storage is configured.
+- The agreed collaboration features work on the selected browsers and devices, with HTTPS configured for LAN camera/microphone use.
+- Khmer and English interfaces are reviewed for the agreed user flows.
+- Known limitations, deployment requirements, and recovery responsibilities are documented.
+
+## 11. Success measures
+
+At pilot completion, measure:
+
+- Successful completion of the agreed user flows by representative LAN clients.
+- Number and severity of unresolved release-blocking defects.
+- Message and file availability after reconnect and restart with the approved storage setup.
+- User feedback on setup clarity, connection reliability, and Khmer/English usability.
+
+Numeric targets, pilot size, and measurement period must be agreed by the project sponsor.
+
+## 12. Governance and approval
+
+Changes to objectives, scope, release commitments, or acceptance criteria require approval from the project sponsor/product owner. Technical risks and blockers should be raised with the project lead and recorded before release decisions.
+
+| Approver | Name | Approval / date |
+|---|---|---|
+| Sponsor / product owner | To be assigned | Pending |
+| Project lead | To be assigned | Pending |
