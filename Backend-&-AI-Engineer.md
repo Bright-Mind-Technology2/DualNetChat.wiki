@@ -9,46 +9,27 @@ This guide provides the technical specifications, architecture boundaries, datab
 
 ## 1. Division of Responsibilities
 
-| Engineer | Primary Focus Areas | Key Modules (`apps/server/src/`) |
+| Engineer | Primary Focus Areas | Core Modules |
 | :--- | :--- | :--- |
-| **Hoeung Chongyean** | Core Server, Auth & Security, Database Layer, Local LAN Binding, AI Architecture | `config/`, `database/`, `middleware/`, `modules/auth/`, `modules/conversations/` |
-| **Leng Sovathanak** | Real-Time Messaging (Socket.IO), Idempotency Engine, File Streaming, Sync Service | `sockets/`, `modules/messages/`, `modules/files/`, `storage/`, `sync/` |
+| **Hoeung Chongyean** | Core Server, Auth & Security, Database Layer, Local LAN Binding, AI Architecture | Configuration, SQLite/PostgreSQL connectors, Auth middleware, User & Conversation modules |
+| **Leng Sovathanak** | Real-Time Messaging (Socket.IO), Idempotency Engine, File Streaming, Sync Service | Socket.IO event handlers, Message deduplication, File upload/download streaming, Offline-to-Online Sync worker |
 
 ---
 
-## 2. Backend Folder Structure (`apps/server`)
+## 2. Environment Setup & Local Run
 
-```text
-apps/server/
-├── data/                         # Local SQLite database storage (gitignored)
-├── uploads/                      # Local uploaded attachments (gitignored)
-├── src/
-│   ├── config/
-│   │   └── env.ts                # Zod-validated environment variables
-│   ├── database/
-│   │   ├── migrations/           # SQL schema creation scripts
-│   │   ├── sqlite.ts             # better-sqlite3 connection (WAL mode)
-│   │   └── postgres.ts           # PostgreSQL pool (Online Mode)
-│   ├── middleware/
-│   │   ├── auth.middleware.ts    # JWT Bearer verification
-│   │   ├── rateLimiter.ts        # Auth & sensitive endpoint protection
-│   │   ├── errorHandler.ts       # Centralized JSON error responses
-│   │   └── upload.middleware.ts  # Multer/Busboy disk-streaming config
-│   ├── modules/
-│   │   ├── auth/                 # Register, login, refresh token, profile
-│   │   ├── conversations/        # 1-to-1 & group CRUD, membership checks
-│   │   ├── messages/             # History pagination, unread counts
-│   │   └── files/                # Upload validation & authorized streaming
-│   ├── sockets/
-│   │   ├── index.ts              # Socket.IO server & JWT handshake auth
-│   │   ├── chat.handler.ts       # send_message, msg_delivered, typing
-│   │   └── presence.handler.ts   # Online/offline user tracking
-│   ├── sync/
-│   │   └── syncWorker.ts         # Modular local-to-online batch sync
-│   ├── utils/
-│   │   ├── logger.ts             # Safe logging (redacts tokens/passwords)
-│   │   └── crypto.ts             # Argon2/bcrypt hashing & JWT helpers
-│   └── app.ts                    # Express app initialization
-├── server.ts                     # HTTP + Socket.IO server bootstrap (0.0.0.0)
-├── .env.example
-└── package.json
+1. **Create `apps/server/.env`:**
+   ```env
+   NODE_ENV=development
+   PORT=4000
+   HOST=0.0.0.0
+   SERVER_MODE=local
+   DATABASE_DIALECT=sqlite
+   SQLITE_STORAGE_PATH=./data/dualnet_local.db
+   JWT_ACCESS_SECRET=replace_with_strong_random_secret_min_32_chars
+   JWT_REFRESH_SECRET=replace_with_another_strong_secret_min_32_chars
+   JWT_ACCESS_EXPIRES_IN=15m
+   JWT_REFRESH_EXPIRES_IN=7d
+   CORS_ORIGIN=*
+   UPLOAD_DIR=./uploads
+   MAX_FILE_SIZE_BYTES=15728640
