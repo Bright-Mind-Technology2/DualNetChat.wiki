@@ -1,6 +1,6 @@
-# DualNet Chat — Project Wiki
+# Bright Mind — Project Wiki
 
-**DualNet Chat** is a full-stack, real-time messaging web application engineered to operate across two distinct network topologies: **Online Mode** (via an internet-accessible cloud server) and **Local Wi-Fi Mode** (via a local host server over a LAN/Wi-Fi network without internet access).
+**Bright Mind** is a full-stack, real-time messaging web application engineered to operate across two distinct network topologies: **Online Mode** (via an internet-accessible cloud server) and **Local Wi-Fi Mode** (via a local host server over a LAN/Wi-Fi network without internet access).
 
 ---
 
@@ -18,7 +18,7 @@
 
 ## 2. System Overview & Dual-Mode Architecture
 
-Unlike standard offline-first web applications that only cache static views, DualNet Chat enables live multi-device communication without internet by routing traffic through a local Node.js hub on the same Wi-Fi/LAN subnet.
+Unlike standard offline-first web applications that only cache static views, Bright Mind enables live multi-device communication without internet by routing traffic through a local Node.js hub on the same Wi-Fi/LAN subnet.
 
 ```text
 +-----------------------------------------------------------------------+
